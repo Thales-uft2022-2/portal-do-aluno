@@ -1,0 +1,199 @@
+{
+  "summary": {
+    "total_tests": 21,
+    "passed_tests": 13,
+    "failed_tests": 8,
+    "success_rate": 61.904761904761905
+  },
+  "test_details": [
+    {
+      "test": "Root API",
+      "method": "GET",
+      "endpoint": "api/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get News",
+      "method": "GET",
+      "endpoint": "api/news",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Invalid Login",
+      "method": "POST",
+      "endpoint": "api/auth/login",
+      "expected_status": 401,
+      "actual_status": 401,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Login",
+      "method": "POST",
+      "endpoint": "api/auth/login",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Current User",
+      "method": "GET",
+      "endpoint": "api/auth/me",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Enrollment",
+      "method": "GET",
+      "endpoint": "api/enrollment",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Schedules",
+      "method": "GET",
+      "endpoint": "api/schedules",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Grades",
+      "method": "GET",
+      "endpoint": "api/grades",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Messages",
+      "method": "GET",
+      "endpoint": "api/messages",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Messages",
+      "method": "GET",
+      "endpoint": "api/messages",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Mark Message Read",
+      "method": "PUT",
+      "endpoint": "api/messages/a599ef13-b8b9-48e2-be24-e3f105036426/read",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get External Links",
+      "method": "GET",
+      "endpoint": "api/external-links",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Processes",
+      "method": "GET",
+      "endpoint": "api/processes",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Create Process",
+      "method": "POST",
+      "endpoint": "api/processes?process_type=Solicita\u00e7\u00e3o de Hist\u00f3rico&description=Solicita\u00e7\u00e3o de hist\u00f3rico escolar para fins de transfer\u00eancia",
+      "expected_status": 201,
+      "actual_status": 200,
+      "success": false,
+      "response": "{\"id\":\"75fd1435-bb3f-45c3-bf7d-055b72313df1\",\"protocol\":\"2024/9DA9CE\",\"type\":\"Solicita\u00e7\u00e3o de Hist\u00f3rico\",\"status\":\"Aberto\",\"created_at\":\"17/02/2026\",\"updated_at\":\"17/02/2026\",\"description\":\"Solicita\u00e7\u00e3o de hist\u00f3rico escolar para fins de transfer\u00eancia\"}"
+    },
+    {
+      "test": "Unauth Get Current User",
+      "method": "GET",
+      "endpoint": "api/auth/me",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get Enrollment",
+      "method": "GET",
+      "endpoint": "api/enrollment",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get Schedules",
+      "method": "GET",
+      "endpoint": "api/schedules",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get Grades",
+      "method": "GET",
+      "endpoint": "api/grades",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get Messages",
+      "method": "GET",
+      "endpoint": "api/messages",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get External Links",
+      "method": "GET",
+      "endpoint": "api/external-links",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get Processes",
+      "method": "GET",
+      "endpoint": "api/processes",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    }
+  ]
+}
