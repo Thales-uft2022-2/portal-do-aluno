@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,11 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
+import jwt
+import bcrypt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,52 +21,308 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# JWT Secret
+JWT_SECRET = os.environ.get('JWT_SECRET', 'portal-aluno-secret-key-2024')
+security = HTTPBearer()
+
 # Create the main app without a prefix
 app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# ============== MODELS ==============
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+class UserResponse(BaseModel):
+    id: str
+    username: str
+    name: str
+    email: str
+    course: str
+    enrollment_number: str
+    avatar_url: Optional[str] = None
+
+class TokenResponse(BaseModel):
+    access_token: str
+    user: UserResponse
+
+class NewsItem(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    title: str
+    date: str
+    link: Optional[str] = None
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class Enrollment(BaseModel):
+    id: str
+    student_name: str
+    enrollment_number: str
+    course: str
+    campus: str
+    status: str
+    entry_year: str
+    semester: str
+    period: str
 
-# Add your routes to the router instead of directly to app
+class Schedule(BaseModel):
+    id: str
+    discipline: str
+    professor: str
+    day: str
+    start_time: str
+    end_time: str
+    room: str
+
+class Grade(BaseModel):
+    id: str
+    discipline: str
+    av1: Optional[float] = None
+    av2: Optional[float] = None
+    av3: Optional[float] = None
+    final: Optional[float] = None
+    status: str
+    absences: int
+
+class Message(BaseModel):
+    id: str
+    title: str
+    sender: str
+    date: str
+    content: str
+    read: bool = False
+
+class ExternalLink(BaseModel):
+    id: str
+    title: str
+    url: str
+    description: str
+    category: str
+
+class Process(BaseModel):
+    id: str
+    protocol: str
+    type: str
+    status: str
+    created_at: str
+    updated_at: str
+    description: str
+
+# ============== SEED DATA ==============
+
+async def seed_database():
+    # Check if data already exists
+    user_count = await db.users.count_documents({})
+    if user_count > 0:
+        return
+
+    # Create demo user
+    hashed_password = bcrypt.hashpw("123456".encode(), bcrypt.gensalt()).decode()
+    demo_user = {
+        "id": str(uuid.uuid4()),
+        "username": "thales.marques",
+        "password": hashed_password,
+        "name": "Thales Marques Rodrigues",
+        "email": "thales.marques@mail.uft.edu.br",
+        "course": "Ciência da Computação",
+        "campus": "Palmas",
+        "enrollment_number": "2021210156",
+        "avatar_url": None
+    }
+    await db.users.insert_one(demo_user)
+
+    # Seed news
+    news_data = [
+        {"id": str(uuid.uuid4()), "title": "3ª Etapa da Renovação de Matrícula 2024-1", "date": "Sexta-feira, 16 de Fevereiro de 2024", "link": "#"},
+        {"id": str(uuid.uuid4()), "title": "Resultado - Mudança de Turno e Reintegração", "date": "Segunda-feira, 12 de Fevereiro de 2024", "link": "#"},
+        {"id": str(uuid.uuid4()), "title": "Atenção aos prazos - Renovação de matrícula 2024-1 (Veteranos)", "date": "Terça-feira, 19 de Dezembro de 2023", "link": "#"},
+        {"id": str(uuid.uuid4()), "title": "Calendário Acadêmico e Administrativo (Graduação e Pós)", "date": "Segunda-feira, 4 de Dezembro de 2023", "link": "#"},
+        {"id": str(uuid.uuid4()), "title": "Quadro de Horários das Turmas - Oferta de Disciplinas", "date": "Segunda-feira, 4 de Dezembro de 2023", "link": "#"},
+    ]
+    await db.news.insert_many(news_data)
+
+    # Seed schedules
+    schedules_data = [
+        {"id": str(uuid.uuid4()), "discipline": "Interação Humano-Computador", "professor": "Prof. Dr. Carlos Silva", "day": "Segunda-feira", "start_time": "08:00", "end_time": "10:00", "room": "Sala 201"},
+        {"id": str(uuid.uuid4()), "discipline": "Banco de Dados II", "professor": "Profa. Dra. Maria Santos", "day": "Segunda-feira", "start_time": "10:00", "end_time": "12:00", "room": "Lab 03"},
+        {"id": str(uuid.uuid4()), "discipline": "Engenharia de Software", "professor": "Prof. Dr. João Oliveira", "day": "Terça-feira", "start_time": "08:00", "end_time": "10:00", "room": "Sala 105"},
+        {"id": str(uuid.uuid4()), "discipline": "Redes de Computadores", "professor": "Prof. Dr. Pedro Costa", "day": "Terça-feira", "start_time": "14:00", "end_time": "16:00", "room": "Lab 01"},
+        {"id": str(uuid.uuid4()), "discipline": "Inteligência Artificial", "professor": "Profa. Dra. Ana Lima", "day": "Quarta-feira", "start_time": "08:00", "end_time": "10:00", "room": "Sala 302"},
+        {"id": str(uuid.uuid4()), "discipline": "Compiladores", "professor": "Prof. Dr. Lucas Ferreira", "day": "Quinta-feira", "start_time": "10:00", "end_time": "12:00", "room": "Sala 201"},
+        {"id": str(uuid.uuid4()), "discipline": "Projeto Integrador", "professor": "Prof. Dr. Carlos Silva", "day": "Sexta-feira", "start_time": "08:00", "end_time": "12:00", "room": "Lab 02"},
+    ]
+    await db.schedules.insert_many(schedules_data)
+
+    # Seed grades
+    grades_data = [
+        {"id": str(uuid.uuid4()), "discipline": "Interação Humano-Computador", "av1": 8.5, "av2": 9.0, "av3": None, "final": 8.75, "status": "Aprovado", "absences": 2},
+        {"id": str(uuid.uuid4()), "discipline": "Banco de Dados II", "av1": 7.0, "av2": 8.5, "av3": None, "final": 7.75, "status": "Aprovado", "absences": 4},
+        {"id": str(uuid.uuid4()), "discipline": "Engenharia de Software", "av1": 9.0, "av2": 8.0, "av3": None, "final": 8.5, "status": "Aprovado", "absences": 0},
+        {"id": str(uuid.uuid4()), "discipline": "Redes de Computadores", "av1": 6.5, "av2": 7.0, "av3": 8.0, "final": 7.17, "status": "Aprovado", "absences": 6},
+        {"id": str(uuid.uuid4()), "discipline": "Inteligência Artificial", "av1": 9.5, "av2": 9.0, "av3": None, "final": 9.25, "status": "Aprovado", "absences": 1},
+        {"id": str(uuid.uuid4()), "discipline": "Compiladores", "av1": None, "av2": None, "av3": None, "final": None, "status": "Cursando", "absences": 3},
+    ]
+    await db.grades.insert_many(grades_data)
+
+    # Seed messages
+    messages_data = [
+        {"id": str(uuid.uuid4()), "title": "Aviso sobre Prova de IHC", "sender": "Prof. Dr. Carlos Silva", "date": "15/02/2024", "content": "Prezados alunos, informo que a prova de IHC será realizada no dia 20/02. Estudem os capítulos 1 a 5 do livro base.", "read": False},
+        {"id": str(uuid.uuid4()), "title": "Alteração de Sala - Banco de Dados", "sender": "Coordenação", "date": "14/02/2024", "content": "A aula de Banco de Dados II de amanhã será no Lab 05 ao invés do Lab 03.", "read": True},
+        {"id": str(uuid.uuid4()), "title": "Entrega do Projeto Final", "sender": "Profa. Dra. Ana Lima", "date": "12/02/2024", "content": "Lembrando que o prazo para entrega do projeto final de IA é dia 28/02. Não serão aceitas entregas após essa data.", "read": True},
+        {"id": str(uuid.uuid4()), "title": "Semana Acadêmica 2024", "sender": "Diretório Acadêmico", "date": "10/02/2024", "content": "A Semana Acadêmica de Computação acontecerá entre os dias 18 e 22 de março. Inscrições abertas!", "read": False},
+    ]
+    await db.messages.insert_many(messages_data)
+
+    # Seed external links
+    links_data = [
+        {"id": str(uuid.uuid4()), "title": "Biblioteca Digital", "url": "https://biblioteca.uft.edu.br", "description": "Acesso ao acervo digital da universidade", "category": "Recursos"},
+        {"id": str(uuid.uuid4()), "title": "Moodle - AVA", "url": "https://moodle.uft.edu.br", "description": "Ambiente Virtual de Aprendizagem", "category": "Ensino"},
+        {"id": str(uuid.uuid4()), "title": "Portal de Periódicos CAPES", "url": "https://www.periodicos.capes.gov.br", "description": "Acesso a periódicos científicos", "category": "Pesquisa"},
+        {"id": str(uuid.uuid4()), "title": "Restaurante Universitário", "url": "https://ru.uft.edu.br", "description": "Cardápio e informações do RU", "category": "Serviços"},
+        {"id": str(uuid.uuid4()), "title": "Bolsas e Auxílios", "url": "https://proest.uft.edu.br", "description": "Informações sobre programas de assistência estudantil", "category": "Serviços"},
+        {"id": str(uuid.uuid4()), "title": "Email Institucional", "url": "https://mail.uft.edu.br", "description": "Acesso ao webmail institucional", "category": "Comunicação"},
+    ]
+    await db.external_links.insert_many(links_data)
+
+    # Seed processes
+    processes_data = [
+        {"id": str(uuid.uuid4()), "protocol": "2024/0125478", "type": "Aproveitamento de Disciplina", "status": "Em Análise", "created_at": "10/01/2024", "updated_at": "15/02/2024", "description": "Solicitação de aproveitamento da disciplina Cálculo I cursada em outra instituição."},
+        {"id": str(uuid.uuid4()), "protocol": "2024/0098745", "type": "Trancamento Parcial", "status": "Deferido", "created_at": "05/01/2024", "updated_at": "12/01/2024", "description": "Trancamento da disciplina Física II no semestre 2024.1."},
+        {"id": str(uuid.uuid4()), "protocol": "2023/0456123", "type": "Revisão de Nota", "status": "Indeferido", "created_at": "15/12/2023", "updated_at": "20/12/2023", "description": "Solicitação de revisão da nota da AV2 de Estrutura de Dados."},
+    ]
+    await db.processes.insert_many(processes_data)
+
+    logging.info("Database seeded successfully!")
+
+# ============== AUTH HELPERS ==============
+
+def create_token(user_id: str, username: str) -> str:
+    payload = {
+        "user_id": user_id,
+        "username": username,
+        "exp": datetime.now(timezone.utc).timestamp() + 86400  # 24 hours
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        user = await db.users.find_one({"id": payload["user_id"]}, {"_id": 0, "password": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="Usuário não encontrado")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expirado")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+# ============== ROUTES ==============
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Portal do Aluno API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+@api_router.post("/auth/login", response_model=TokenResponse)
+async def login(data: UserLogin):
+    user = await db.users.find_one({"username": data.username}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="Usuário ou senha inválidos")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    if not bcrypt.checkpw(data.password.encode(), user["password"].encode()):
+        raise HTTPException(status_code=401, detail="Usuário ou senha inválidos")
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    token = create_token(user["id"], user["username"])
+    user_response = UserResponse(
+        id=user["id"],
+        username=user["username"],
+        name=user["name"],
+        email=user["email"],
+        course=user["course"],
+        enrollment_number=user["enrollment_number"],
+        avatar_url=user.get("avatar_url")
+    )
+    return TokenResponse(access_token=token, user=user_response)
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.get("/auth/me", response_model=UserResponse)
+async def get_me(current_user: dict = Depends(get_current_user)):
+    return UserResponse(
+        id=current_user["id"],
+        username=current_user["username"],
+        name=current_user["name"],
+        email=current_user["email"],
+        course=current_user["course"],
+        enrollment_number=current_user["enrollment_number"],
+        avatar_url=current_user.get("avatar_url")
+    )
+
+@api_router.get("/news", response_model=List[NewsItem])
+async def get_news():
+    news = await db.news.find({}, {"_id": 0}).to_list(100)
+    return news
+
+@api_router.get("/enrollment", response_model=Enrollment)
+async def get_enrollment(current_user: dict = Depends(get_current_user)):
+    return Enrollment(
+        id=current_user["id"],
+        student_name=current_user["name"],
+        enrollment_number=current_user["enrollment_number"],
+        course=f"Curso de {current_user['course']} - {current_user.get('campus', 'Palmas')}",
+        campus=current_user.get("campus", "Palmas"),
+        status="Vinculado",
+        entry_year="2021",
+        semester="2024.1",
+        period="Integral"
+    )
+
+@api_router.get("/schedules", response_model=List[Schedule])
+async def get_schedules(current_user: dict = Depends(get_current_user)):
+    schedules = await db.schedules.find({}, {"_id": 0}).to_list(100)
+    return schedules
+
+@api_router.get("/grades", response_model=List[Grade])
+async def get_grades(current_user: dict = Depends(get_current_user)):
+    grades = await db.grades.find({}, {"_id": 0}).to_list(100)
+    return grades
+
+@api_router.get("/messages", response_model=List[Message])
+async def get_messages(current_user: dict = Depends(get_current_user)):
+    messages = await db.messages.find({}, {"_id": 0}).to_list(100)
+    return messages
+
+@api_router.put("/messages/{message_id}/read")
+async def mark_message_read(message_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.messages.update_one({"id": message_id}, {"$set": {"read": True}})
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Mensagem não encontrada")
+    return {"success": True}
+
+@api_router.get("/external-links", response_model=List[ExternalLink])
+async def get_external_links(current_user: dict = Depends(get_current_user)):
+    links = await db.external_links.find({}, {"_id": 0}).to_list(100)
+    return links
+
+@api_router.get("/processes", response_model=List[Process])
+async def get_processes(current_user: dict = Depends(get_current_user)):
+    processes = await db.processes.find({}, {"_id": 0}).to_list(100)
+    return processes
+
+@api_router.post("/processes", response_model=Process)
+async def create_process(process_type: str, description: str, current_user: dict = Depends(get_current_user)):
+    new_process = {
+        "id": str(uuid.uuid4()),
+        "protocol": f"2024/{str(uuid.uuid4())[:6].upper()}",
+        "type": process_type,
+        "status": "Aberto",
+        "created_at": datetime.now(timezone.utc).strftime("%d/%m/%Y"),
+        "updated_at": datetime.now(timezone.utc).strftime("%d/%m/%Y"),
+        "description": description
+    }
+    await db.processes.insert_one(new_process)
+    del new_process["_id"] if "_id" in new_process else None
+    return new_process
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -83,6 +341,10 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def startup_event():
+    await seed_database()
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
