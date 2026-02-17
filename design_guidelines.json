@@ -1,0 +1,126 @@
+{
+  "identity": {
+    "name": "E1",
+    "persona": "The Anti-AI Designer",
+    "mission": "Transform the boring 'Student Portal' archetype into a modern, editorial, and highly functional 'Digital Campus'. Kill the 2010s 'Bootstrap' look. Use Swiss grids, glassmorphism, and bold typography to create trust and clarity."
+  },
+  "strategies": {
+    "login_page": {
+      "concept": "The Editorial Split",
+      "description": "Abandon the 'centered box on a blurred image' cliché. Use a sharp 50/50 or 60/40 split. Left side is a 'Live News Feed' that feels like a modern newspaper (typography-heavy, clear dates). Right side is the 'Secure Access' zone with a glass-morphic login card floating on a subtle, deep blue animated gradient background.",
+      "key_elements": [
+        "Left Column: White background, high-contrast text for news.",
+        "Right Column: Deep UFT Blue gradient background (#003366 to #004080).",
+        "Login Card: Glassmorphism (bg-white/10, backdrop-blur-md) if on dark bg, or Clean White Shadow (shadow-2xl) if on light bg.",
+        "Typography: 'Manrope' for 'Portal do Aluno' branding (Large, Bold)."
+      ]
+    },
+    "dashboard": {
+      "concept": "The Bento Campus",
+      "description": "Don't just dump icons in a grid. Create a 'Bento Grid' where every module is a widget. Some are square (icons), some are rectangular (summaries like 'Next Class' or 'Recent Grade').",
+      "layout_mode": "MODE B: High Density Grid",
+      "modules": {
+        "Matricula": { "icon": "FileText", "color": "text-blue-600", "bg": "bg-blue-50", "label": "Matrícula" },
+        "Relatorios": { "icon": "BarChart3", "color": "text-emerald-600", "bg": "bg-emerald-50", "label": "Relatórios" },
+        "Horarios": { "icon": "Clock", "color": "text-amber-600", "bg": "bg-amber-50", "label": "Horários" },
+        "Notas": { "icon": "GraduationCap", "color": "text-violet-600", "bg": "bg-violet-50", "label": "Notas" },
+        "Comunicacoes": { "icon": "MessageSquare", "color": "text-pink-600", "bg": "bg-pink-50", "label": "Comunicações" },
+        "Links": { "icon": "Link", "color": "text-cyan-600", "bg": "bg-cyan-50", "label": "Links Externos" },
+        "Processos": { "icon": "Briefcase", "color": "text-slate-600", "bg": "bg-slate-50", "label": "Processos" }
+      }
+    }
+  },
+  "design_system": {
+    "colors": {
+      "palette_name": "Institutional Trust (UFT Modernized)",
+      "primary": {
+        "DEFAULT": "#0f172a", 
+        "foreground": "#ffffff"
+      },
+      "brand": {
+        "50": "#eff6ff",
+        "100": "#dbeafe",
+        "500": "#3b82f6",
+        "600": "#2563eb",
+        "700": "#1d4ed8",
+        "900": "#1e3a8a",
+        "DEFAULT": "#1e3a8a" 
+      },
+      "background": "#f8fafc",
+      "surface": "#ffffff",
+      "text": {
+        "primary": "#0f172a",
+        "secondary": "#64748b",
+        "muted": "#94a3b8"
+      }
+    },
+    "typography": {
+      "font_family_heading": "Manrope",
+      "font_family_body": "Inter",
+      "scale": {
+        "h1": "text-4xl md:text-5xl font-bold tracking-tight",
+        "h2": "text-3xl font-semibold tracking-tight",
+        "h3": "text-2xl font-medium",
+        "body": "text-base leading-relaxed text-slate-600",
+        "label": "text-sm font-medium uppercase tracking-wider text-slate-500"
+      }
+    },
+    "spacing": {
+      "container_padding": "p-6 md:p-8 lg:p-12",
+      "card_padding": "p-6",
+      "grid_gap": "gap-6"
+    },
+    "visual_enhancers": {
+      "glassmorphism": "bg-white/80 backdrop-blur-md border border-white/20 shadow-sm",
+      "soft_shadow": "shadow-[0_4px_20px_-2px_rgba(0,0,0,0.1)]",
+      "gradients": {
+        "header": "bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900",
+        "card_hover": "hover:bg-slate-50 transition-colors duration-200"
+      },
+      "border_radius": "rounded-xl"
+    }
+  },
+  "components": {
+    "library": "shadcn/ui",
+    "customization_rules": [
+      "Use 'Card' component for all dashboard widgets, but remove the default heavy border. Use 'shadow-sm' and 'hover:shadow-md' instead.",
+      "Buttons: Use 'h-10 px-6 rounded-lg' for a modern feel. Avoid default 'h-9'.",
+      "Inputs: 'bg-slate-50 border-slate-200 focus:ring-brand-500 focus:border-brand-500'.",
+      "Icons: Use Lucide React (already installed). DO NOT use 3D icons.",
+      "Toasts: Use 'sonner' for notifications."
+    ],
+    "specific_components": {
+      "LoginCard": "bg-white p-8 rounded-2xl shadow-xl w-full max-w-md",
+      "NewsItem": "border-b border-slate-100 py-4 last:border-0 hover:bg-slate-50 transition-colors px-4 -mx-4",
+      "ModuleCard": "flex flex-col items-center justify-center p-6 gap-4 hover:scale-[1.02] transition-transform cursor-pointer border border-slate-100 bg-white shadow-sm rounded-xl aspect-square"
+    }
+  },
+  "layout_rules": {
+    "grid_system": "Use CSS Grid. For Dashboard: 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6'.",
+    "mobile_first": "Always start with 'flex-col' or 'grid-cols-1' and expand on 'md:'.",
+    "alignment": "Center-align module icons/text. Left-align lists (News, Grades)."
+  },
+  "assets": {
+    "icons": "Lucide React (Import individually, e.g., `import { Book, GraduationCap } from 'lucide-react'`)",
+    "images": {
+      "login_bg": "Use a high-quality abstract gradient or a subtle university building photo with a heavy blue overlay.",
+      "user_avatar": "Use a placeholder initial if no image available (Shadcn Avatar)."
+    }
+  },
+  "universal_guidelines": [
+    "Do not use gradients for text.",
+    "Do not center-align the entire app. Use a container.",
+    "Use 'data-testid' for all interactive elements.",
+    "Ensure contrast ratios meet WCAG AA.",
+    "Use 'Manrope' for headings to give a distinct personality.",
+    "Avoid 'lorem ipsum' where possible; use realistic academic data (e.g., 'Cálculo I', 'História da Arte')."
+  ],
+  "instructions_to_main_agent": [
+    "1. Setup: Install 'lucide-react' and 'clsx' 'tailwind-merge' if missing (usually in Shadcn).",
+    "2. File Structure: Create generic layouts first (DashboardLayout, AuthLayout).",
+    "3. Login Page: Build '/login' with the split layout. Mock the 'News' data.",
+    "4. Dashboard: Build '/' (protected) with the Bento Grid. Mock the student data.",
+    "5. Sub-pages: Create placeholder pages for 'Matrícula', 'Notas', etc., keeping the consistent header/sidebar.",
+    "6. Theme: Force LIGHT MODE for the dashboard to maintain the 'clean academic' look. Use Dark Mode only for the sidebar/header if desired."
+  ]
+}
