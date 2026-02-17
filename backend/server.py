@@ -321,7 +321,8 @@ async def create_process(process_type: str, description: str, current_user: dict
         "description": description
     }
     await db.processes.insert_one(new_process)
-    del new_process["_id"] if "_id" in new_process else None
+    if "_id" in new_process:
+        del new_process["_id"]
     return new_process
 
 # Include the router in the main app
