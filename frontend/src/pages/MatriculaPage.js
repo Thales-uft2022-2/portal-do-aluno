@@ -219,13 +219,136 @@ const MatriculaPage = () => {
           </Card>
         )}
 
-        <Tabs defaultValue="solicitacoes" className="w-full">
-          <TabsList className="mb-4">
-            <TabsTrigger value="solicitacoes" data-testid="tab-solicitacoes">Minhas Solicitações</TabsTrigger>
-            <TabsTrigger value="oferta" data-testid="tab-oferta">Oferta de Disciplinas</TabsTrigger>
+        <Tabs defaultValue="solicitar" className="w-full">
+          <TabsList className="mb-4 flex-wrap h-auto gap-1">
+            <TabsTrigger value="solicitar" data-testid="tab-solicitar" className="flex items-center gap-2">
+              <Plus className="h-4 w-4" />
+              Solicitar Matrícula
+            </TabsTrigger>
+            <TabsTrigger value="solicitacoes" data-testid="tab-solicitacoes" className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              Minhas Solicitações
+            </TabsTrigger>
+            <TabsTrigger value="historico" data-testid="tab-historico" className="flex items-center gap-2">
+              <History className="h-4 w-4" />
+              Histórico
+            </TabsTrigger>
+            <TabsTrigger value="todos-cursos" data-testid="tab-todos-cursos" className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4" />
+              Todos os Cursos
+            </TabsTrigger>
           </TabsList>
 
-          {/* Solicitações Tab */}
+          {/* Solicitar Matrícula Tab */}
+          <TabsContent value="solicitar">
+            <Card className="shadow-sm border-slate-100 mb-4">
+              <CardContent className="py-4">
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-slate-700">Turmas ofertadas para o curso:</span>
+                    <Select value={selectedCourse} onValueChange={setSelectedCourse}>
+                      <SelectTrigger className="w-[320px]" data-testid="course-filter">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {courses.map((course) => (
+                          <SelectItem key={course.id} value={course.id}>
+                            Curso de {course.name} - {course.campus}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-sm border-slate-100" data-testid="disciplines-list">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg font-heading">Disciplinas Disponíveis</CardTitle>
+                  <span className="text-sm text-slate-500">{disciplines.length} disciplina(s)</span>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                <ScrollArea className="h-[500px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-slate-50">
+                        <TableHead className="font-semibold">Disciplina</TableHead>
+                        <TableHead className="font-semibold">Turma</TableHead>
+                        <TableHead className="font-semibold">Professor</TableHead>
+                        <TableHead className="font-semibold">Horário</TableHead>
+                        <TableHead className="font-semibold">Vagas</TableHead>
+                        <TableHead className="font-semibold w-24">Ação</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {disciplines.map((discipline) => {
+                        const isRequested = isAlreadyRequested(discipline.id);
+                        const isFull = discipline.enrolled >= discipline.spots;
+                        return (
+                          <TableRow 
+                            key={discipline.id} 
+                            className={isRequested ? 'bg-green-50/50' : ''}
+                            data-testid={`discipline-row-${discipline.id}`}
+                          >
+                            <TableCell>
+                              <div>
+                                <p className="font-medium text-slate-900">{discipline.name}</p>
+                                <p className="text-xs text-slate-500">({discipline.code})</p>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <span className="text-blue-600 font-medium">{discipline.turma}</span>
+                            </TableCell>
+                            <TableCell className="text-slate-600">{discipline.professor}</TableCell>
+                            <TableCell>
+                              <div className="text-sm">
+                                <p className="text-slate-700">{discipline.schedule_day}</p>
+                                <p className="text-slate-500">{discipline.schedule_time}</p>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-1">
+                                <Users className="h-4 w-4 text-slate-400" />
+                                <span className={isFull ? 'text-red-600' : 'text-slate-600'}>
+                                  {discipline.enrolled}/{discipline.spots}
+                                </span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {isRequested ? (
+                                <Badge className="bg-green-100 text-green-700 border-green-200">
+                                  <CheckCircle className="h-3 w-3 mr-1" />
+                                  Solicitada
+                                </Badge>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                                  disabled={isFull}
+                                  onClick={() => {
+                                    setSelectedDiscipline(discipline);
+                                    setShowConfirmDialog(true);
+                                  }}
+                                  data-testid={`request-btn-${discipline.id}`}
+                                >
+                                  <Plus className="h-4 w-4 mr-1" />
+                                  Solicitar
+                                </Button>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </TabsContent>
           <TabsContent value="solicitacoes">
             <Card className="shadow-sm border-slate-100" data-testid="requests-table">
               <CardHeader className="pb-2">
