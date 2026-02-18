@@ -192,6 +192,87 @@ async def seed_database():
     ]
     await db.users.insert_many(demo_users)
 
+    # Seed courses (all university courses)
+    courses_data = [
+        {"id": "cc-palmas", "name": "Ciência da Computação", "campus": "Palmas", "code": "5CCO"},
+        {"id": "adm-mat", "name": "Administração - Matutino", "campus": "Palmas", "code": "5ADM"},
+        {"id": "adm-not", "name": "Administração - Noturno", "campus": "Palmas", "code": "5ADN"},
+        {"id": "arq-urb", "name": "Arquitetura e Urbanismo", "campus": "Palmas", "code": "5ARQ"},
+        {"id": "cont", "name": "Ciências Contábeis", "campus": "Palmas", "code": "5CON"},
+        {"id": "eco", "name": "Ciências Econômicas", "campus": "Palmas", "code": "5ECO"},
+        {"id": "dir", "name": "Direito", "campus": "Palmas", "code": "5DIR"},
+        {"id": "enf", "name": "Enfermagem", "campus": "Palmas", "code": "5ENF"},
+        {"id": "eng-amb", "name": "Engenharia Ambiental", "campus": "Palmas", "code": "5EAM"},
+        {"id": "eng-civ", "name": "Engenharia Civil", "campus": "Palmas", "code": "5ECV"},
+        {"id": "eng-ali", "name": "Engenharia de Alimentos", "campus": "Palmas", "code": "5EAL"},
+        {"id": "eng-ele", "name": "Engenharia Elétrica", "campus": "Palmas", "code": "5EEL"},
+        {"id": "fil", "name": "Filosofia", "campus": "Palmas", "code": "5FIL"},
+        {"id": "jor", "name": "Jornalismo", "campus": "Palmas", "code": "5JOR"},
+        {"id": "med", "name": "Medicina", "campus": "Palmas", "code": "5MED"},
+        {"id": "nut", "name": "Nutrição", "campus": "Palmas", "code": "5NUT"},
+        {"id": "ped", "name": "Pedagogia", "campus": "Palmas", "code": "5PED"},
+        {"id": "tea", "name": "Teatro", "campus": "Palmas", "code": "5TEA"},
+    ]
+    await db.courses.insert_many(courses_data)
+
+    # Seed disciplines for Ciência da Computação
+    disciplines_cc = [
+        {"id": str(uuid.uuid4()), "code": "5CCO6014", "name": "Estrutura de dados II", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Carlos Silva", "schedule_day": "Quinta-feira", "schedule_time": "14:00-17:40", "room": "Lab 02", "turma": "T. ED-II", "spots": 40, "enrolled": 35},
+        {"id": str(uuid.uuid4()), "code": "5CCO6022", "name": "Sistemas digitais", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Pedro Costa", "schedule_day": "Sexta-feira", "schedule_time": "08:00-11:40", "room": "Lab 01", "turma": "T. SD", "spots": 40, "enrolled": 38},
+        {"id": str(uuid.uuid4()), "code": "5CCO6092", "name": "Inteligência Artificial Generativa", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Profa. Dra. Ana Lima", "schedule_day": "Quarta-feira", "schedule_time": "08:00-11:40", "room": "Sala 302", "turma": "T. IAG-OPT", "spots": 30, "enrolled": 30},
+        {"id": str(uuid.uuid4()), "code": "5CCO6023", "name": "Teoria dos grafos", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Lucas Ferreira", "schedule_day": "Quinta-feira", "schedule_time": "08:00-11:40", "room": "Sala 201", "turma": "T. TGrafos", "spots": 40, "enrolled": 32},
+        {"id": str(uuid.uuid4()), "code": "5CCO6020", "name": "Geometria analítica e álgebra linear", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Profa. Dra. Maria Santos", "schedule_day": "Terça-feira", "schedule_time": "14:00-17:40", "room": "Sala 105", "turma": "T. GAAL", "spots": 45, "enrolled": 40},
+        {"id": str(uuid.uuid4()), "code": "5CCO6028", "name": "Projeto de sistemas", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. João Oliveira", "schedule_day": "Segunda-feira", "schedule_time": "14:00-17:40", "room": "Lab 03", "turma": "T. PS", "spots": 35, "enrolled": 28},
+        {"id": str(uuid.uuid4()), "code": "5CCO6036", "name": "Compiladores", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Lucas Ferreira", "schedule_day": "Quarta-feira", "schedule_time": "14:00-17:40", "room": "Sala 201", "turma": "T. COMP", "spots": 40, "enrolled": 25},
+        {"id": str(uuid.uuid4()), "code": "5CCO6024", "name": "Computação gráfica", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Carlos Silva", "schedule_day": "Terça-feira", "schedule_time": "08:00-11:40", "room": "Lab 02", "turma": "T. CG", "spots": 30, "enrolled": 28},
+        {"id": str(uuid.uuid4()), "code": "5CCO6025", "name": "Desenvolvimento webmobile", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Pedro Costa", "schedule_day": "Segunda-feira", "schedule_time": "08:00-11:40", "room": "Lab 01", "turma": "T. WEB", "spots": 35, "enrolled": 35},
+        {"id": str(uuid.uuid4()), "code": "5CCO6030", "name": "Estágio supervisionado", "course_id": "cc-palmas", "credits": 6, "workload": 90, "professor": "Coordenação", "schedule_day": "A definir", "schedule_time": "A definir", "room": "A definir", "turma": "T. EST", "spots": 50, "enrolled": 20},
+        {"id": str(uuid.uuid4()), "code": "5CCO6015", "name": "Interface homem-computador", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Carlos Silva", "schedule_day": "Segunda-feira", "schedule_time": "08:00-10:00", "room": "Sala 201", "turma": "T. IHC", "spots": 40, "enrolled": 38},
+        {"id": str(uuid.uuid4()), "code": "5CCO6026", "name": "Linguagens formais e autômatos", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Lucas Ferreira", "schedule_day": "Sexta-feira", "schedule_time": "14:00-17:40", "room": "Sala 302", "turma": "T. LFA", "spots": 40, "enrolled": 30},
+        {"id": str(uuid.uuid4()), "code": "5CCO6008", "name": "Metodologia científica", "course_id": "cc-palmas", "credits": 2, "workload": 30, "professor": "Profa. Dra. Maria Santos", "schedule_day": "Quarta-feira", "schedule_time": "10:00-12:00", "room": "Sala 105", "turma": "T. MC", "spots": 50, "enrolled": 45},
+        {"id": str(uuid.uuid4()), "code": "5CCO6077", "name": "Mineração de dados", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Profa. Dra. Ana Lima", "schedule_day": "Quinta-feira", "schedule_time": "08:00-11:40", "room": "Lab 03", "turma": "T. MD", "spots": 30, "enrolled": 25},
+        {"id": str(uuid.uuid4()), "code": "5CCO6093", "name": "Mineração de Processos", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. João Oliveira", "schedule_day": "Terça-feira", "schedule_time": "14:00-17:40", "room": "Lab 02", "turma": "T. MP", "spots": 30, "enrolled": 22},
+        {"id": str(uuid.uuid4()), "code": "5CCO6027", "name": "Organização de computadores", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Pedro Costa", "schedule_day": "Segunda-feira", "schedule_time": "14:00-17:40", "room": "Sala 201", "turma": "T. OC", "spots": 40, "enrolled": 35},
+        {"id": str(uuid.uuid4()), "code": "5CCO6032", "name": "Pesquisa operacional", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Lucas Ferreira", "schedule_day": "Sexta-feira", "schedule_time": "08:00-11:40", "room": "Sala 302", "turma": "T. PO", "spots": 40, "enrolled": 28},
+        {"id": str(uuid.uuid4()), "code": "5CCO6009", "name": "Práticas extensionistas I", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Coordenação", "schedule_day": "A definir", "schedule_time": "A definir", "room": "A definir", "turma": "T. PE1", "spots": 60, "enrolled": 55},
+        {"id": str(uuid.uuid4()), "code": "5CCO6021", "name": "Práticas extensionistas III", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Coordenação", "schedule_day": "A definir", "schedule_time": "A definir", "room": "A definir", "turma": "T. PE3", "spots": 60, "enrolled": 48},
+        {"id": str(uuid.uuid4()), "code": "5CCO6040", "name": "Redes de computadores", "course_id": "cc-palmas", "credits": 4, "workload": 60, "professor": "Prof. Dr. Pedro Costa", "schedule_day": "Terça-feira", "schedule_time": "08:00-11:40", "room": "Lab 01", "turma": "T. RC", "spots": 35, "enrolled": 32},
+    ]
+    await db.disciplines.insert_many(disciplines_cc)
+
+    # Seed disciplines for other courses (sample)
+    disciplines_adm = [
+        {"id": str(uuid.uuid4()), "code": "5ADM1001", "name": "Introdução à Administração", "course_id": "adm-mat", "credits": 4, "workload": 60, "professor": "Prof. Dr. Roberto Lima", "schedule_day": "Segunda-feira", "schedule_time": "08:00-11:40", "room": "Sala 101", "turma": "T. IA", "spots": 50, "enrolled": 45},
+        {"id": str(uuid.uuid4()), "code": "5ADM1002", "name": "Teoria Geral da Administração", "course_id": "adm-mat", "credits": 4, "workload": 60, "professor": "Profa. Dra. Carla Mendes", "schedule_day": "Terça-feira", "schedule_time": "08:00-11:40", "room": "Sala 102", "turma": "T. TGA", "spots": 50, "enrolled": 48},
+        {"id": str(uuid.uuid4()), "code": "5ADM1003", "name": "Contabilidade Gerencial", "course_id": "adm-mat", "credits": 4, "workload": 60, "professor": "Prof. Dr. Marcos Silva", "schedule_day": "Quarta-feira", "schedule_time": "08:00-11:40", "room": "Sala 103", "turma": "T. CG", "spots": 45, "enrolled": 40},
+        {"id": str(uuid.uuid4()), "code": "5ADM1004", "name": "Marketing", "course_id": "adm-mat", "credits": 4, "workload": 60, "professor": "Profa. Dra. Julia Santos", "schedule_day": "Quinta-feira", "schedule_time": "08:00-11:40", "room": "Sala 104", "turma": "T. MKT", "spots": 50, "enrolled": 47},
+        {"id": str(uuid.uuid4()), "code": "5ADM1005", "name": "Gestão de Pessoas", "course_id": "adm-mat", "credits": 4, "workload": 60, "professor": "Prof. Dr. André Costa", "schedule_day": "Sexta-feira", "schedule_time": "08:00-11:40", "room": "Sala 105", "turma": "T. GP", "spots": 45, "enrolled": 42},
+    ]
+    await db.disciplines.insert_many(disciplines_adm)
+
+    disciplines_dir = [
+        {"id": str(uuid.uuid4()), "code": "5DIR1001", "name": "Introdução ao Direito", "course_id": "dir", "credits": 4, "workload": 60, "professor": "Prof. Dr. Paulo Ribeiro", "schedule_day": "Segunda-feira", "schedule_time": "19:00-22:40", "room": "Sala 201", "turma": "T. ID", "spots": 60, "enrolled": 58},
+        {"id": str(uuid.uuid4()), "code": "5DIR1002", "name": "Direito Constitucional", "course_id": "dir", "credits": 4, "workload": 60, "professor": "Profa. Dra. Fernanda Oliveira", "schedule_day": "Terça-feira", "schedule_time": "19:00-22:40", "room": "Sala 202", "turma": "T. DC", "spots": 60, "enrolled": 55},
+        {"id": str(uuid.uuid4()), "code": "5DIR1003", "name": "Direito Civil", "course_id": "dir", "credits": 4, "workload": 60, "professor": "Prof. Dr. Ricardo Alves", "schedule_day": "Quarta-feira", "schedule_time": "19:00-22:40", "room": "Sala 203", "turma": "T. DCV", "spots": 60, "enrolled": 57},
+        {"id": str(uuid.uuid4()), "code": "5DIR1004", "name": "Direito Penal", "course_id": "dir", "credits": 4, "workload": 60, "professor": "Prof. Dr. Eduardo Santos", "schedule_day": "Quinta-feira", "schedule_time": "19:00-22:40", "room": "Sala 204", "turma": "T. DP", "spots": 60, "enrolled": 59},
+    ]
+    await db.disciplines.insert_many(disciplines_dir)
+
+    disciplines_eng = [
+        {"id": str(uuid.uuid4()), "code": "5ECV1001", "name": "Cálculo I", "course_id": "eng-civ", "credits": 4, "workload": 60, "professor": "Prof. Dr. Antônio Ferreira", "schedule_day": "Segunda-feira", "schedule_time": "08:00-11:40", "room": "Sala 301", "turma": "T. C1", "spots": 50, "enrolled": 48},
+        {"id": str(uuid.uuid4()), "code": "5ECV1002", "name": "Física I", "course_id": "eng-civ", "credits": 4, "workload": 60, "professor": "Prof. Dr. Bruno Martins", "schedule_day": "Terça-feira", "schedule_time": "08:00-11:40", "room": "Sala 302", "turma": "T. F1", "spots": 50, "enrolled": 45},
+        {"id": str(uuid.uuid4()), "code": "5ECV1003", "name": "Resistência dos Materiais", "course_id": "eng-civ", "credits": 4, "workload": 60, "professor": "Profa. Dra. Claudia Pereira", "schedule_day": "Quarta-feira", "schedule_time": "08:00-11:40", "room": "Lab Estruturas", "turma": "T. RM", "spots": 40, "enrolled": 38},
+        {"id": str(uuid.uuid4()), "code": "5ECV1004", "name": "Mecânica dos Solos", "course_id": "eng-civ", "credits": 4, "workload": 60, "professor": "Prof. Dr. Daniel Souza", "schedule_day": "Quinta-feira", "schedule_time": "08:00-11:40", "room": "Lab Solos", "turma": "T. MS", "spots": 40, "enrolled": 35},
+    ]
+    await db.disciplines.insert_many(disciplines_eng)
+
+    disciplines_med = [
+        {"id": str(uuid.uuid4()), "code": "5MED1001", "name": "Anatomia Humana", "course_id": "med", "credits": 6, "workload": 90, "professor": "Prof. Dr. Gabriel Nunes", "schedule_day": "Segunda-feira", "schedule_time": "08:00-12:00", "room": "Lab Anatomia", "turma": "T. AH", "spots": 40, "enrolled": 40},
+        {"id": str(uuid.uuid4()), "code": "5MED1002", "name": "Fisiologia", "course_id": "med", "credits": 6, "workload": 90, "professor": "Profa. Dra. Helena Castro", "schedule_day": "Terça-feira", "schedule_time": "08:00-12:00", "room": "Sala 401", "turma": "T. FIS", "spots": 40, "enrolled": 40},
+        {"id": str(uuid.uuid4()), "code": "5MED1003", "name": "Bioquímica", "course_id": "med", "credits": 4, "workload": 60, "professor": "Prof. Dr. Igor Rocha", "schedule_day": "Quarta-feira", "schedule_time": "08:00-11:40", "room": "Lab Bioquímica", "turma": "T. BIO", "spots": 40, "enrolled": 39},
+    ]
+    await db.disciplines.insert_many(disciplines_med)
+
     # Seed news
     news_data = [
         {"id": str(uuid.uuid4()), "title": "3ª Etapa da Renovação de Matrícula 2024-1", "date": "Sexta-feira, 16 de Fevereiro de 2024", "link": "#"},
