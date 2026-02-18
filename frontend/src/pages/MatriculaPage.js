@@ -349,16 +349,17 @@ const MatriculaPage = () => {
               </CardContent>
             </Card>
           </TabsContent>
+          {/* Minhas Solicitações Tab */}
           <TabsContent value="solicitacoes">
             <Card className="shadow-sm border-slate-100" data-testid="requests-table">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg font-heading">Disciplinas Solicitadas</CardTitle>
-                  <span className="text-sm text-slate-500">{requests.length} disciplina(s)</span>
+                  <span className="text-sm text-slate-500">{activeRequests.length} disciplina(s) ativa(s)</span>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
-                {requests.length > 0 ? (
+                {activeRequests.length > 0 ? (
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50">
@@ -371,7 +372,7 @@ const MatriculaPage = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {requests.map((request) => {
+                      {activeRequests.map((request) => {
                         const config = getStatusConfig(request.status);
                         return (
                           <TableRow key={request.id} data-testid={`request-row-${request.id}`}>
@@ -382,7 +383,7 @@ const MatriculaPage = () => {
                               </div>
                             </TableCell>
                             <TableCell>
-                              <a href="#" className="text-blue-600 hover:underline">{request.turma}</a>
+                              <span className="text-blue-600 font-medium">{request.turma}</span>
                             </TableCell>
                             <TableCell>
                               <Badge variant="outline" className={config.color}>
@@ -411,36 +412,145 @@ const MatriculaPage = () => {
                   <div className="text-center py-12 text-slate-500">
                     <GraduationCap className="h-12 w-12 mx-auto mb-3 text-slate-300" />
                     <p>Nenhuma disciplina solicitada</p>
-                    <p className="text-sm">Vá para a aba "Oferta de Disciplinas" para solicitar</p>
+                    <p className="text-sm">Vá para a aba "Solicitar Matrícula" para solicitar</p>
                   </div>
                 )}
               </CardContent>
             </Card>
 
-            {requests.length > 0 && (
-              <div className="flex gap-3 mt-4">
-                <Button variant="outline" onClick={() => {}}>
-                  Ver Histórico de Solicitações
-                </Button>
-              </div>
-            )}
+            {/* Schedule Preview */}
+            <Card className="shadow-sm border-slate-100 mt-4" data-testid="schedule-preview">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-heading">Quadro de Horários</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-sm">
+                    <thead>
+                      <tr className="bg-slate-100">
+                        <th className="border border-slate-200 p-2 text-left">Horário</th>
+                        <th className="border border-slate-200 p-2 text-center">Segunda</th>
+                        <th className="border border-slate-200 p-2 text-center">Terça</th>
+                        <th className="border border-slate-200 p-2 text-center">Quarta</th>
+                        <th className="border border-slate-200 p-2 text-center">Quinta</th>
+                        <th className="border border-slate-200 p-2 text-center">Sexta</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {['08:00-11:40', '14:00-17:40', '19:00-22:40'].map((time) => (
+                        <tr key={time}>
+                          <td className="border border-slate-200 p-2 font-medium bg-slate-50">{time}</td>
+                          {['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira'].map((day) => {
+                            const requestedDisciplines = activeRequests
+                              .map(r => disciplines.find(d => d.id === r.discipline_id))
+                              .filter(d => d && d.schedule_day === day && d.schedule_time === time);
+                            
+                            return (
+                              <td key={day} className="border border-slate-200 p-1 text-center">
+                                {requestedDisciplines.map((d) => (
+                                  <div 
+                                    key={d.id} 
+                                    className="bg-green-100 text-green-800 text-xs p-1 rounded mb-1"
+                                  >
+                                    <p className="font-medium truncate">{d.name.substring(0, 20)}...</p>
+                                    <p className="text-green-600">{d.turma}</p>
+                                  </div>
+                                ))}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
-          {/* Oferta Tab */}
-          <TabsContent value="oferta">
+          {/* Histórico Tab */}
+          <TabsContent value="historico">
+            <Card className="shadow-sm border-slate-100" data-testid="history-table">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg font-heading">Histórico de Solicitações</CardTitle>
+                  <span className="text-sm text-slate-500">{requests.length} registro(s)</span>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                {requests.length > 0 ? (
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-slate-50">
+                        <TableHead className="font-semibold">Disciplina</TableHead>
+                        <TableHead className="font-semibold">Código</TableHead>
+                        <TableHead className="font-semibold">Turma</TableHead>
+                        <TableHead className="font-semibold">Situação</TableHead>
+                        <TableHead className="font-semibold">Data</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {requests.map((request) => {
+                        const config = getStatusConfig(request.status);
+                        const StatusIcon = config.icon;
+                        return (
+                          <TableRow key={request.id} data-testid={`history-row-${request.id}`}>
+                            <TableCell>
+                              <p className="font-medium text-slate-900">{request.discipline_name}</p>
+                            </TableCell>
+                            <TableCell className="text-slate-500">{request.discipline_code}</TableCell>
+                            <TableCell>
+                              <span className="text-blue-600 font-medium">{request.turma}</span>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className={`${config.color} flex items-center gap-1 w-fit`}>
+                                <StatusIcon className="h-3 w-3" />
+                                {request.status}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-slate-600">{request.request_date}</TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                ) : (
+                  <div className="text-center py-12 text-slate-500">
+                    <History className="h-12 w-12 mx-auto mb-3 text-slate-300" />
+                    <p>Nenhum histórico de solicitações</p>
+                    <p className="text-sm">Suas solicitações anteriores aparecerão aqui</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Todos os Cursos Tab */}
+          <TabsContent value="todos-cursos">
             <Card className="shadow-sm border-slate-100 mb-4">
               <CardContent className="py-4">
                 <div className="flex flex-wrap items-center gap-4">
+                  <div className="relative flex-1 min-w-[250px]">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                      placeholder="Buscar disciplina, código ou professor..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10"
+                      data-testid="search-all-disciplines"
+                    />
+                  </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-slate-700">Turmas ofertadas para o curso:</span>
-                    <Select value={selectedCourse} onValueChange={setSelectedCourse}>
-                      <SelectTrigger className="w-[320px]" data-testid="course-filter">
-                        <SelectValue />
+                    <Filter className="h-4 w-4 text-slate-500" />
+                    <Select value={allCoursesFilter} onValueChange={setAllCoursesFilter}>
+                      <SelectTrigger className="w-[280px]" data-testid="all-courses-filter">
+                        <SelectValue placeholder="Filtrar por curso" />
                       </SelectTrigger>
                       <SelectContent>
+                        <SelectItem value="all">Todos os cursos</SelectItem>
                         {courses.map((course) => (
                           <SelectItem key={course.id} value={course.id}>
-                            Curso de {course.name} - {course.campus}
+                            {course.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -450,11 +560,11 @@ const MatriculaPage = () => {
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm border-slate-100" data-testid="disciplines-list">
+            <Card className="shadow-sm border-slate-100" data-testid="all-disciplines-list">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg font-heading">Disciplinas Disponíveis</CardTitle>
-                  <span className="text-sm text-slate-500">{disciplines.length} disciplina(s)</span>
+                  <CardTitle className="text-lg font-heading">Disciplinas de Todos os Cursos</CardTitle>
+                  <span className="text-sm text-slate-500">{filteredAllDisciplines.length} disciplina(s)</span>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
@@ -463,7 +573,7 @@ const MatriculaPage = () => {
                     <TableHeader>
                       <TableRow className="bg-slate-50">
                         <TableHead className="font-semibold">Disciplina</TableHead>
-                        <TableHead className="font-semibold">Turma</TableHead>
+                        <TableHead className="font-semibold">Curso</TableHead>
                         <TableHead className="font-semibold">Professor</TableHead>
                         <TableHead className="font-semibold">Horário</TableHead>
                         <TableHead className="font-semibold">Vagas</TableHead>
@@ -471,14 +581,14 @@ const MatriculaPage = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {disciplines.map((discipline) => {
+                      {filteredAllDisciplines.map((discipline) => {
                         const isRequested = isAlreadyRequested(discipline.id);
                         const isFull = discipline.enrolled >= discipline.spots;
                         return (
                           <TableRow 
                             key={discipline.id} 
                             className={isRequested ? 'bg-green-50/50' : ''}
-                            data-testid={`discipline-row-${discipline.id}`}
+                            data-testid={`all-discipline-row-${discipline.id}`}
                           >
                             <TableCell>
                               <div>
@@ -487,9 +597,11 @@ const MatriculaPage = () => {
                               </div>
                             </TableCell>
                             <TableCell>
-                              <span className="text-blue-600 font-medium">{discipline.turma}</span>
+                              <Badge variant="outline" className="text-xs">
+                                {getCourseName(discipline.course_id)}
+                              </Badge>
                             </TableCell>
-                            <TableCell className="text-slate-600">{discipline.professor}</TableCell>
+                            <TableCell className="text-slate-600 text-sm">{discipline.professor}</TableCell>
                             <TableCell>
                               <div className="text-sm">
                                 <p className="text-slate-700">{discipline.schedule_day}</p>
@@ -520,7 +632,7 @@ const MatriculaPage = () => {
                                     setSelectedDiscipline(discipline);
                                     setShowConfirmDialog(true);
                                   }}
-                                  data-testid={`request-btn-${discipline.id}`}
+                                  data-testid={`all-request-btn-${discipline.id}`}
                                 >
                                   <Plus className="h-4 w-4 mr-1" />
                                   Solicitar
@@ -533,56 +645,6 @@ const MatriculaPage = () => {
                     </TableBody>
                   </Table>
                 </ScrollArea>
-              </CardContent>
-            </Card>
-
-            {/* Schedule Preview */}
-            <Card className="shadow-sm border-slate-100 mt-4" data-testid="schedule-preview">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-heading">Quadro de Horários</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-sm">
-                    <thead>
-                      <tr className="bg-slate-100">
-                        <th className="border border-slate-200 p-2 text-left">Horário</th>
-                        <th className="border border-slate-200 p-2 text-center">Segunda</th>
-                        <th className="border border-slate-200 p-2 text-center">Terça</th>
-                        <th className="border border-slate-200 p-2 text-center">Quarta</th>
-                        <th className="border border-slate-200 p-2 text-center">Quinta</th>
-                        <th className="border border-slate-200 p-2 text-center">Sexta</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {['08:00-11:40', '14:00-17:40', '19:00-22:40'].map((time) => (
-                        <tr key={time}>
-                          <td className="border border-slate-200 p-2 font-medium bg-slate-50">{time}</td>
-                          {['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira'].map((day) => {
-                            const requestedDisciplines = requests
-                              .filter(r => r.status !== 'Solicitação cancelada')
-                              .map(r => disciplines.find(d => d.id === r.discipline_id))
-                              .filter(d => d && d.schedule_day === day && d.schedule_time === time);
-                            
-                            return (
-                              <td key={day} className="border border-slate-200 p-1 text-center">
-                                {requestedDisciplines.map((d) => (
-                                  <div 
-                                    key={d.id} 
-                                    className="bg-green-100 text-green-800 text-xs p-1 rounded mb-1"
-                                  >
-                                    <p className="font-medium truncate">{d.name.substring(0, 20)}...</p>
-                                    <p className="text-green-600">{d.turma}</p>
-                                  </div>
-                                ))}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
               </CardContent>
             </Card>
           </TabsContent>
