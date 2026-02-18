@@ -118,20 +118,43 @@ async def seed_database():
     if user_count > 0:
         return
 
-    # Create demo user
-    hashed_password = bcrypt.hashpw("123456".encode(), bcrypt.gensalt()).decode()
-    demo_user = {
-        "id": str(uuid.uuid4()),
-        "username": "thales.marques",
-        "password": hashed_password,
-        "name": "Thales Marques Rodrigues",
-        "email": "thales.marques@mail.uft.edu.br",
-        "course": "Ciência da Computação",
-        "campus": "Palmas",
-        "enrollment_number": "2021210156",
-        "avatar_url": None
-    }
-    await db.users.insert_one(demo_user)
+    # Create demo users
+    demo_users = [
+        {
+            "id": str(uuid.uuid4()),
+            "username": "thales.marques",
+            "password": bcrypt.hashpw("123456".encode(), bcrypt.gensalt()).decode(),
+            "name": "Thales Marques Rodrigues",
+            "email": "thales.marques@mail.uft.edu.br",
+            "course": "Ciência da Computação",
+            "campus": "Palmas",
+            "enrollment_number": "2021210156",
+            "avatar_url": None
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "username": "Dihogo.carneiro",
+            "password": bcrypt.hashpw("1234".encode(), bcrypt.gensalt()).decode(),
+            "name": "Dihogo Carneiro Silva",
+            "email": "dihogo.carneiro@mail.uft.edu.br",
+            "course": "Ciência da Computação",
+            "campus": "Palmas",
+            "enrollment_number": "2021210157",
+            "avatar_url": None
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "username": "iago.arruda",
+            "password": bcrypt.hashpw("12345".encode(), bcrypt.gensalt()).decode(),
+            "name": "Iago Arruda Santos",
+            "email": "iago.arruda@mail.uft.edu.br",
+            "course": "Ciência da Computação",
+            "campus": "Palmas",
+            "enrollment_number": "2021210158",
+            "avatar_url": None
+        }
+    ]
+    await db.users.insert_many(demo_users)
 
     # Seed news
     news_data = [
