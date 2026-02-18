@@ -318,7 +318,7 @@ async def seed_database():
     # Seed external links
     links_data = [
         {"id": str(uuid.uuid4()), "title": "Biblioteca Digital", "url": "https://biblioteca.uft.edu.br", "description": "Acesso ao acervo digital da universidade", "category": "Recursos"},
-        {"id": str(uuid.uuid4()), "title": "Moodle - AVA", "url": "https://virtual.uft.edu.br/", "description": "Ambiente Virtual de Aprendizagem", "category": "Ensino"},
+        {"id": str(uuid.uuid4()), "title": "Moodle - AVA", "url": "https://moodle.uft.edu.br/", "description": "Ambiente Virtual de Aprendizagem", "category": "Ensino"},
         {"id": str(uuid.uuid4()), "title": "Portal de Periódicos CAPES", "url": "https://www.periodicos.capes.gov.br", "description": "Acesso a periódicos científicos", "category": "Pesquisa"},
         {"id": str(uuid.uuid4()), "title": "Restaurante Universitário", "url": "https://ru.uft.edu.br", "description": "Cardápio e informações do RU", "category": "Serviços"},
         {"id": str(uuid.uuid4()), "title": "Bolsas e Auxílios", "url": "https://proest.uft.edu.br", "description": "Informações sobre programas de assistência estudantil", "category": "Serviços"},
