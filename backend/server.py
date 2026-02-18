@@ -413,9 +413,77 @@ async def get_enrollment(current_user: dict = Depends(get_current_user)):
         campus=current_user.get("campus", "Palmas"),
         status="Vinculado",
         entry_year="2021",
-        semester="2024.1",
-        period="Integral"
+        semester="1o. Semestre / 2026",
+        period="8"
     )
+
+# ============== COURSES & DISCIPLINES ROUTES ==============
+
+@api_router.get("/courses", response_model=List[Course])
+async def get_courses(current_user: dict = Depends(get_current_user)):
+    courses = await db.courses.find({}, {"_id": 0}).to_list(100)
+    return courses
+
+@api_router.get("/disciplines", response_model=List[Discipline])
+async def get_disciplines(course_id: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+    query = {}
+    if course_id:
+        query["course_id"] = course_id
+    disciplines = await db.disciplines.find(query, {"_id": 0}).to_list(200)
+    return disciplines
+
+@api_router.get("/discipline-requests", response_model=List[DisciplineRequest])
+async def get_discipline_requests(current_user: dict = Depends(get_current_user)):
+    requests = await db.discipline_requests.find({"user_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    return requests
+
+@api_router.post("/discipline-requests", response_model=DisciplineRequest)
+async def create_discipline_request(data: DisciplineRequestCreate, current_user: dict = Depends(get_current_user)):
+    # Get discipline info
+    discipline = await db.disciplines.find_one({"id": data.discipline_id}, {"_id": 0})
+    if not discipline:
+        raise HTTPException(status_code=404, detail="Disciplina não encontrada")
+    
+    # Check if already requested
+    existing = await db.discipline_requests.find_one({
+        "user_id": current_user["id"],
+        "discipline_id": data.discipline_id
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Disciplina já solicitada")
+    
+    new_request = {
+        "id": str(uuid.uuid4()),
+        "discipline_id": data.discipline_id,
+        "discipline_name": discipline["name"],
+        "discipline_code": discipline["code"],
+        "turma": discipline["turma"],
+        "status": "Solicitada",
+        "request_date": datetime.now(timezone.utc).strftime("%d de %B de %Y").replace("January", "Janeiro").replace("February", "Fevereiro").replace("March", "Março"),
+        "priority": data.priority,
+        "user_id": current_user["id"]
+    }
+    await db.discipline_requests.insert_one(new_request)
+    if "_id" in new_request:
+        del new_request["_id"]
+    return new_request
+
+@api_router.delete("/discipline-requests/{request_id}")
+async def delete_discipline_request(request_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.discipline_requests.delete_one({"id": request_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    return {"success": True}
+
+@api_router.put("/discipline-requests/{request_id}/cancel")
+async def cancel_discipline_request(request_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.discipline_requests.update_one(
+        {"id": request_id, "user_id": current_user["id"]},
+        {"$set": {"status": "Solicitação cancelada"}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    return {"success": True}
 
 @api_router.get("/schedules", response_model=List[Schedule])
 async def get_schedules(current_user: dict = Depends(get_current_user)):
