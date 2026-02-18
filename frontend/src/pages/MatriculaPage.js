@@ -157,6 +157,27 @@ const MatriculaPage = () => {
     return requests.some(r => r.discipline_id === disciplineId && r.status !== 'Solicitação cancelada');
   };
 
+  // Filter disciplines for "All Courses" tab
+  const filteredAllDisciplines = allDisciplines.filter(d => {
+    const matchesSearch = d.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         d.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         d.professor.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCourse = allCoursesFilter === 'all' || d.course_id === allCoursesFilter;
+    return matchesSearch && matchesCourse;
+  });
+
+  // Get history of requests (all requests including cancelled)
+  const requestHistory = requests.filter(r => r.status === 'Solicitação cancelada' || r.status === 'Aceita/Matriculada');
+  
+  // Get active requests (pending or accepted)
+  const activeRequests = requests.filter(r => r.status !== 'Solicitação cancelada');
+
+  // Get course name by ID
+  const getCourseName = (courseId) => {
+    const course = courses.find(c => c.id === courseId);
+    return course ? course.name : courseId;
+  };
+
   if (loading) {
     return (
       <DashboardLayout>
