@@ -1,64 +1,46 @@
 # Portal do Aluno - PRD
 
 ## Problema Original
-Criar um Portal do Aluno para apresentação de IHC (Interação Humano-Computador) com as funcionalidades: Matrícula, Relatórios, Horários, Notas, Comunicações, Links Externos e Processos. Design inspirado no Portal da UFT.
+Criar um Portal do Aluno para apresentação de IHC com funcionalidades: Matrícula, Relatórios, Horários, Notas, Comunicações, Links Externos e Processos. Design inspirado no Portal da UFT.
 
 ## Arquitetura
 - **Frontend**: React + Tailwind CSS + Shadcn UI
 - **Backend**: FastAPI + Python
 - **Database**: MongoDB (persistente)
-- **Auth**: JWT (JSON Web Token)
+- **Auth**: JWT
 
 ## O Que Foi Implementado
 
-### Data: 17/02/2026
-- Página de login com split layout
-- Dashboard com 7 módulos em grid responsivo
-- Todas as 7 páginas funcionais
-- Autenticação JWT completa
-
 ### Data: 18/02/2026
-**Melhorias na Página de Matrícula:**
-- Aba "Solicitar Matrícula" 
-- Aba "Minhas Solicitações"
-- Aba "Histórico"
-- Aba "Todos os Cursos" - com busca e filtro
+**Total no sistema:** 785 disciplinas em 19 cursos
 
-**Cursos Adicionados - Total: 715 disciplinas em 28 cursos**
+**Cursos Disponíveis:**
+1. Administração (Palmas) - 43 disciplinas
+2. Administração - Matutino - 5 disciplinas
+3. Administração - Noturno - 5 disciplinas
+4. Arquitetura e Urbanismo (Palmas) - 57 disciplinas (ATUALIZADO)
+5. Ciência da Computação - 20 disciplinas
+6. Ciências Contábeis - 46 disciplinas
+7. Ciências Econômicas - 41 disciplinas
+8. Direito - 4 disciplinas
+9. Direito (Arraias) - 27 disciplinas
+10. Enfermagem - 38 disciplinas
+11. Engenharia Ambiental - 50 disciplinas
+12. Engenharia Civil - 51 disciplinas
+13. Engenharia de Alimentos - 54 disciplinas
+14. Engenharia Elétrica - 30 disciplinas
+15. Filosofia - 25 disciplinas
+16. Jornalismo - 45 disciplinas
+17. Medicina - 49 disciplinas
+18. Nutrição - 50 disciplinas
+19. Pedagogia - 15 disciplinas
+20. Teatro - 42 disciplinas
 
-**Lote 1 (PDFs iniciais):**
-- Filosofia, Ciências Contábeis, Ciências Econômicas, Enfermagem, Engenharia Elétrica
-
-**Lote 2:**
-- Arquitetura e Urbanismo, Direito (Arraias), Engenharia Ambiental, Engenharia Civil, Engenharia de Alimentos
-
-**Lote 3:**
-- Teatro (42 disciplinas)
-- Pedagogia (15 disciplinas)
-- Nutrição (50 disciplinas)
-- Medicina (49 disciplinas)
-- Jornalismo (45 disciplinas)
-
-## Cursos Disponíveis (28 cursos)
-1. Ciência da Computação
-2. Administração - Matutino
-3. Administração - Noturno
-4. Arquitetura e Urbanismo
-5. Ciências Contábeis
-6. Ciências Econômicas
-7. Direito
-8. Direito (Arraias)
-9. Enfermagem
-10. Engenharia Ambiental
-11. Engenharia Civil
-12. Engenharia de Alimentos
-13. Engenharia Elétrica
-14. Filosofia
-15. Jornalismo
-16. Medicina
-17. Nutrição
-18. Pedagogia
-19. Teatro
+**Funcionalidades da Página de Matrícula:**
+- Aba "Solicitar Matrícula" - solicitar disciplinas por curso
+- Aba "Minhas Solicitações" - ver disciplinas solicitadas
+- Aba "Histórico" - histórico completo
+- Aba "Todos os Cursos" - 785 disciplinas com busca e filtro
 
 ## Credenciais de Teste
 - `thales.marques` / `123456`
@@ -75,14 +57,9 @@ Criar um Portal do Aluno para apresentação de IHC (Interação Humano-Computad
 ### P2 (Nice to have)
 - Dark mode
 - Exportar quadro de horários em PDF
-- Notificações push
-
-## Next Tasks
-1. Implementar geração real de PDFs para relatórios
-2. Formulário completo para abertura de processos
-3. Página de Horários com grade visual completa
 
 ## Scripts de Seeding
 - `/app/scripts/seed_new_courses.py` - Lote 1
 - `/app/scripts/seed_new_courses_batch2.py` - Lote 2
-- `/app/scripts/seed_new_courses_batch3.py` - Lote 3 (Teatro, Pedagogia, Nutrição, Medicina, Jornalismo)
+- `/app/scripts/seed_new_courses_batch3.py` - Lote 3
+- `/app/scripts/seed_admin_and_update_arq.py` - Administração + Arquitetura atualizado
