@@ -49,11 +49,14 @@ const MatriculaPage = () => {
   const [enrollment, setEnrollment] = useState(null);
   const [courses, setCourses] = useState([]);
   const [disciplines, setDisciplines] = useState([]);
+  const [allDisciplines, setAllDisciplines] = useState([]);
   const [requests, setRequests] = useState([]);
   const [selectedCourse, setSelectedCourse] = useState('cc-palmas');
   const [loading, setLoading] = useState(true);
   const [selectedDiscipline, setSelectedDiscipline] = useState(null);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [allCoursesFilter, setAllCoursesFilter] = useState('all');
 
   useEffect(() => {
     fetchData();
