@@ -429,7 +429,7 @@ async def get_disciplines(course_id: Optional[str] = None, current_user: dict = 
     query = {}
     if course_id:
         query["course_id"] = course_id
-    disciplines = await db.disciplines.find(query, {"_id": 0}).to_list(200)
+    disciplines = await db.disciplines.find(query, {"_id": 0}).to_list(500)
     return disciplines
 
 @api_router.get("/discipline-requests", response_model=List[DisciplineRequest])
