@@ -656,6 +656,9 @@ const MatriculaPage = () => {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Confirmar Solicitação</DialogTitle>
+              <DialogDescription>
+                Confirme os dados da disciplina que deseja solicitar matrícula.
+              </DialogDescription>
             </DialogHeader>
             {selectedDiscipline && (
               <div className="py-4">
