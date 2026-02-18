@@ -110,6 +110,42 @@ class Process(BaseModel):
     updated_at: str
     description: str
 
+class Course(BaseModel):
+    id: str
+    name: str
+    campus: str
+    code: str
+
+class Discipline(BaseModel):
+    id: str
+    code: str
+    name: str
+    course_id: str
+    credits: int
+    workload: int
+    professor: str
+    schedule_day: str
+    schedule_time: str
+    room: str
+    turma: str
+    spots: int
+    enrolled: int
+
+class DisciplineRequest(BaseModel):
+    id: str
+    discipline_id: str
+    discipline_name: str
+    discipline_code: str
+    turma: str
+    status: str  # Solicitada, Aceita/Matriculada, Solicitação cancelada
+    request_date: str
+    priority: int
+    user_id: str
+
+class DisciplineRequestCreate(BaseModel):
+    discipline_id: str
+    priority: int = 1
+
 # ============== SEED DATA ==============
 
 async def seed_database():
