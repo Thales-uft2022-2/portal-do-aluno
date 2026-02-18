@@ -40,38 +40,49 @@ Criar um Portal do Aluno para apresentação de IHC (Interação Humano-Computad
 - Nova aba "Solicitar Matrícula" - permite selecionar curso e solicitar disciplinas
 - Nova aba "Minhas Solicitações" - visualizar disciplinas solicitadas ativas
 - Nova aba "Histórico" - ver histórico completo de todas solicitações
-- Nova aba "Todos os Cursos" - listar 302 disciplinas de todos os cursos
+- Nova aba "Todos os Cursos" - listar TODAS as disciplinas de todos os cursos
 - Busca e filtro por curso na aba "Todos os Cursos"
 - Quadro de horários integrado mostrando disciplinas solicitadas
 
-**Novos Cursos Adicionados (5 PDFs processados):**
-- Filosofia (41 disciplinas)
-- Ciências Contábeis (46 disciplinas)
-- Ciências Econômicas (41 disciplinas)
-- Enfermagem (38 disciplinas)
-- Engenharia Elétrica (30 disciplinas)
+**Novos Cursos Adicionados - Lote 1 (5 PDFs):**
+- Filosofia - 25 disciplinas
+- Ciências Contábeis - 46 disciplinas
+- Ciências Econômicas - 41 disciplinas
+- Enfermagem - 38 disciplinas
+- Engenharia Elétrica - 30 disciplinas
 
-**Total de Disciplinas:** 302 disciplinas em 18 cursos
+**Novos Cursos Adicionados - Lote 2 (5 PDFs):**
+- Arquitetura e Urbanismo (Palmas) - 30 disciplinas
+- Direito (Arraias) - 27 disciplinas
+- Engenharia Ambiental (Palmas) - 50 disciplinas
+- Engenharia Civil (Palmas) - 51 disciplinas
+- Engenharia de Alimentos (Palmas) - 54 disciplinas
+
+**Total de Disciplinas:** 514 disciplinas em 23 cursos
 
 ## Cursos Disponíveis
 1. Ciência da Computação
 2. Administração - Matutino
 3. Administração - Noturno
-4. Arquitetura e Urbanismo
+4. Arquitetura e Urbanismo (Palmas)
 5. Ciências Contábeis
 6. Ciências Econômicas
 7. Direito
-8. Enfermagem
-9. Engenharia Ambiental
-10. Engenharia Civil
-11. Engenharia de Alimentos
-12. Engenharia Elétrica
-13. Filosofia
-14. Jornalismo
-15. Medicina
-16. Nutrição
-17. Pedagogia
-18. Teatro
+8. Direito (Arraias)
+9. Enfermagem
+10. Engenharia Ambiental
+11. Engenharia Ambiental (Palmas)
+12. Engenharia Civil
+13. Engenharia Civil (Palmas)
+14. Engenharia de Alimentos
+15. Engenharia de Alimentos (Palmas)
+16. Engenharia Elétrica
+17. Filosofia
+18. Jornalismo
+19. Medicina
+20. Nutrição
+21. Pedagogia
+22. Teatro
 
 ## Credenciais de Teste
 - `thales.marques` / `123456`
@@ -92,7 +103,7 @@ Criar um Portal do Aluno para apresentação de IHC (Interação Humano-Computad
 - Notificações push
 - Dark mode
 - Integração com calendário
-- Exportar quadro de horários
+- Exportar quadro de horários em PDF/Imagem
 
 ## Next Tasks
 1. Implementar geração real de PDFs para relatórios
@@ -115,3 +126,7 @@ Criar um Portal do Aluno para apresentação de IHC (Interação Humano-Computad
 - `GET /api/messages` - Mensagens
 - `GET /api/external-links` - Links externos
 - `GET /api/processes` - Processos
+
+## Scripts de Seeding
+- `/app/scripts/seed_new_courses.py` - Lote 1 (Filosofia, Contábeis, Econômicas, Enfermagem, Eng. Elétrica)
+- `/app/scripts/seed_new_courses_batch2.py` - Lote 2 (Arquitetura, Direito Arraias, Eng. Ambiental, Civil, Alimentos)
