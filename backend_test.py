@@ -278,6 +278,46 @@ def main():
     tester.test_get_processes()
     tester.test_create_process()
     
+    # Test new discipline request functionality
+    print("\n📚 Testing Discipline Request Features")
+    print("-" * 30)
+    courses_success, courses = tester.test_get_courses()
+    if courses_success and courses:
+        print(f"   ✅ Found {len(courses)} courses")
+        
+        # Test getting disciplines for a specific course
+        cc_course = next((c for c in courses if 'Computação' in c.get('name', '')), courses[0] if courses else None)
+        if cc_course:
+            disciplines_success, disciplines = tester.test_get_disciplines(cc_course['id'])
+            if disciplines_success and disciplines:
+                print(f"   ✅ Found {len(disciplines)} disciplines for {cc_course['name']}")
+                
+                # Test discipline request workflow
+                tester.test_get_discipline_requests()
+                
+                # Try to create a discipline request
+                if disciplines:
+                    first_discipline = disciplines[0]
+                    request_success, request_response = tester.test_create_discipline_request(first_discipline['id'])
+                    
+                    if request_success and 'id' in request_response:
+                        print(f"   ✅ Created discipline request for {first_discipline['name']}")
+                        
+                        # Test deleting the request
+                        delete_success, _ = tester.test_delete_discipline_request(request_response['id'])
+                        if delete_success:
+                            print(f"   ✅ Successfully deleted discipline request")
+                        else:
+                            print(f"   ⚠️ Failed to delete discipline request")
+                    else:
+                        print(f"   ⚠️ Failed to create discipline request")
+            else:
+                print(f"   ❌ Failed to get disciplines for course")
+        else:
+            print(f"   ⚠️ No Computer Science course found for testing")
+    else:
+        print(f"   ❌ Failed to get courses")
+    
     # Test security
     print("\n🛡️ Testing Security")
     print("-" * 30)
