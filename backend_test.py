@@ -159,6 +159,48 @@ class PortalDoAlunoAPITester:
                     )
         return False, {}
 
+    def test_get_courses(self):
+        """Test getting all courses"""
+        success, response = self.run_test("Get Courses", "GET", "api/courses", 200)
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} courses")
+            return success, response
+        return False, {}
+
+    def test_get_disciplines(self, course_id=None):
+        """Test getting disciplines"""
+        endpoint = "api/disciplines"
+        if course_id:
+            endpoint += f"?course_id={course_id}"
+        success, response = self.run_test(f"Get Disciplines{' for ' + course_id if course_id else ''}", "GET", endpoint, 200)
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} disciplines")
+            return success, response
+        return False, {}
+
+    def test_get_discipline_requests(self):
+        """Test getting discipline requests"""
+        return self.run_test("Get Discipline Requests", "GET", "api/discipline-requests", 200)
+
+    def test_create_discipline_request(self, discipline_id):
+        """Test creating a new discipline request"""
+        return self.run_test(
+            "Create Discipline Request",
+            "POST", 
+            "api/discipline-requests",
+            201,
+            data={"discipline_id": discipline_id, "priority": 1}
+        )
+
+    def test_delete_discipline_request(self, request_id):
+        """Test deleting a discipline request"""
+        return self.run_test(
+            "Delete Discipline Request",
+            "DELETE",
+            f"api/discipline-requests/{request_id}",
+            200
+        )
+
     def test_protected_endpoints_without_token(self):
         """Test protected endpoints without authentication"""
         old_token = self.token
@@ -171,7 +213,10 @@ class PortalDoAlunoAPITester:
             ("api/grades", "Get Grades"),
             ("api/messages", "Get Messages"),
             ("api/external-links", "Get External Links"),
-            ("api/processes", "Get Processes")
+            ("api/processes", "Get Processes"),
+            ("api/courses", "Get Courses"),
+            ("api/disciplines", "Get Disciplines"),
+            ("api/discipline-requests", "Get Discipline Requests")
         ]
         
         failed_auth_count = 0
