@@ -7,6 +7,7 @@ import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { ScrollArea } from '../components/ui/scroll-area';
+import { Input } from '../components/ui/input';
 import {
   Select,
   SelectContent,
@@ -32,7 +33,11 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
-  GraduationCap
+  GraduationCap,
+  History,
+  BookOpen,
+  Search,
+  Filter
 } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
