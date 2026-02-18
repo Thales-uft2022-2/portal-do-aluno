@@ -71,14 +71,16 @@ const MatriculaPage = () => {
   const fetchData = async () => {
     try {
       const headers = getAuthHeaders();
-      const [enrollmentRes, coursesRes, requestsRes] = await Promise.all([
+      const [enrollmentRes, coursesRes, requestsRes, allDisciplinesRes] = await Promise.all([
         axios.get(`${API_URL}/api/enrollment`, { headers }),
         axios.get(`${API_URL}/api/courses`, { headers }),
         axios.get(`${API_URL}/api/discipline-requests`, { headers }),
+        axios.get(`${API_URL}/api/disciplines`, { headers }),
       ]);
       setEnrollment(enrollmentRes.data);
       setCourses(coursesRes.data);
       setRequests(requestsRes.data);
+      setAllDisciplines(allDisciplinesRes.data);
     } catch (error) {
       console.error('Error fetching data:', error);
       toast.error('Erro ao carregar dados');
