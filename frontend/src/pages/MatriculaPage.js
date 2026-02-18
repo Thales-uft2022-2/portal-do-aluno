@@ -551,7 +551,7 @@ const MatriculaPage = () => {
                         <SelectItem value="all">Todos os cursos</SelectItem>
                         {courses.map((course) => (
                           <SelectItem key={course.id} value={course.id}>
-                            {course.name}
+                            {course.name}{course.campus && course.campus !== 'Palmas' ? ` - ${course.campus}` : ''}
                           </SelectItem>
                         ))}
                       </SelectContent>
