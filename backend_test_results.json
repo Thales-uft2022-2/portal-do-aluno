@@ -1,9 +1,9 @@
 {
   "summary": {
-    "total_tests": 21,
-    "passed_tests": 13,
-    "failed_tests": 8,
-    "success_rate": 61.904761904761905
+    "total_tests": 28,
+    "passed_tests": 15,
+    "failed_tests": 13,
+    "success_rate": 53.57142857142857
   },
   "test_details": [
     {
@@ -101,9 +101,9 @@
       "method": "PUT",
       "endpoint": "api/messages/a599ef13-b8b9-48e2-be24-e3f105036426/read",
       "expected_status": 200,
-      "actual_status": 200,
-      "success": true,
-      "response": "OK"
+      "actual_status": 404,
+      "success": false,
+      "response": "{\"detail\":\"Mensagem n\u00e3o encontrada\"}"
     },
     {
       "test": "Get External Links",
@@ -130,7 +130,43 @@
       "expected_status": 201,
       "actual_status": 200,
       "success": false,
-      "response": "{\"id\":\"75fd1435-bb3f-45c3-bf7d-055b72313df1\",\"protocol\":\"2024/9DA9CE\",\"type\":\"Solicita\u00e7\u00e3o de Hist\u00f3rico\",\"status\":\"Aberto\",\"created_at\":\"17/02/2026\",\"updated_at\":\"17/02/2026\",\"description\":\"Solicita\u00e7\u00e3o de hist\u00f3rico escolar para fins de transfer\u00eancia\"}"
+      "response": "{\"id\":\"ab7aeccb-837c-4cd2-8a86-502a5605eb10\",\"protocol\":\"2024/4B19B3\",\"type\":\"Solicita\u00e7\u00e3o de Hist\u00f3rico\",\"status\":\"Aberto\",\"created_at\":\"18/02/2026\",\"updated_at\":\"18/02/2026\",\"description\":\"Solicita\u00e7\u00e3o de hist\u00f3rico escolar para fins de transfer\u00eancia\"}"
+    },
+    {
+      "test": "Get Courses",
+      "method": "GET",
+      "endpoint": "api/courses",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Disciplines for cc-palmas",
+      "method": "GET",
+      "endpoint": "api/disciplines?course_id=cc-palmas",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Get Discipline Requests",
+      "method": "GET",
+      "endpoint": "api/discipline-requests",
+      "expected_status": 200,
+      "actual_status": 200,
+      "success": true,
+      "response": "OK"
+    },
+    {
+      "test": "Create Discipline Request",
+      "method": "POST",
+      "endpoint": "api/discipline-requests",
+      "expected_status": 201,
+      "actual_status": 400,
+      "success": false,
+      "response": "{\"detail\":\"Disciplina j\u00e1 solicitada\"}"
     },
     {
       "test": "Unauth Get Current User",
@@ -190,6 +226,33 @@
       "test": "Unauth Get Processes",
       "method": "GET",
       "endpoint": "api/processes",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get Courses",
+      "method": "GET",
+      "endpoint": "api/courses",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get Disciplines",
+      "method": "GET",
+      "endpoint": "api/disciplines",
+      "expected_status": 401,
+      "actual_status": 403,
+      "success": false,
+      "response": "{\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "test": "Unauth Get Discipline Requests",
+      "method": "GET",
+      "endpoint": "api/discipline-requests",
       "expected_status": 401,
       "actual_status": 403,
       "success": false,
